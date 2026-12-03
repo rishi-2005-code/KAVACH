@@ -3,6 +3,7 @@ import json
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from engine import analyze
+from local_ai import explain
 
 PAGE = Path(__file__).with_name("index.html")
 
@@ -44,7 +45,13 @@ class Handler(BaseHTTPRequestHandler):
             body = json.loads(self.rfile.read(size))
             if not isinstance(body, dict):
                 raise ValueError("Expected a JSON object.")
-            self.reply(analyze(body.get("text")))
+            result = analyze(body.get("text"))
+            if body.get("local_ai") is True:
+                try:
+                    result["ai_explanation"] = explain(result)
+                except (OSError, ValueError, TypeError):
+                    result["ai_notice"] = "Local Ollama explanation unavailable; heuristic result is unchanged."
+            self.reply(result)
         except (ValueError, UnicodeError) as exc:
             self.reply({"error": str(exc)}, 400)
 
