@@ -1,6 +1,6 @@
 # KAVACH
 
-A new, independently implemented prototype for personal scam protection. It analyzes suspicious text, pasted URLs and decoded QR payloads without visiting links or sending them to external services. Optional local Ollama explanations are planned separately; this initial release is deterministic and requires no API keys.
+A new, independently implemented prototype for personal scam protection. It analyzes suspicious text, pasted URLs and decoded QR payloads without visiting links or sending them to external services. The deterministic engine requires no API keys. Optional local Ollama explanations expand the detected warning signs without receiving the original text or URLs.
 
 ## Run
 
@@ -11,6 +11,16 @@ python3 app.py
 ```
 
 Open http://127.0.0.1:8000. Paste suspicious content to see warning signs and recommended next steps.
+
+## Optional local AI
+
+Install Ollama from https://ollama.com/download, start the local service, and run:
+
+```bash
+ollama pull llama3.2:3b
+```
+
+Enable the optional checkbox in the dashboard. The model explains warning signs and never changes the heuristic verdict. If Ollama is unavailable, the rule-based result still appears.
 
 ## Test
 
@@ -24,4 +34,4 @@ Scores are illustrative heuristics, not calibrated fraud probabilities. A low sc
 
 ## Project provenance
 
-This is a fresh implementation inspired by the general idea of consumer scam protection and the public KAVACH project at https://github.com/Zero-errorFT/Kavach. No source code from that repository is included. See commit history for this implementation's development.
+This is a fresh implementation inspired by the general idea of consumer scam protection and the public KAVACH project at https://github.com/Zero-errorFT/Kavach. No source code from that repository is included. This prototype was created with AI assistance for the repository owner; see commit history for its development.
