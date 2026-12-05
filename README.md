@@ -44,7 +44,7 @@ python3 -m unittest discover -s tests -v
 
 ## Safety and privacy
 
-Scores are illustrative heuristics, not calibrated fraud probabilities. A low score does not imply safety. No automatic link opening, payment interception, call monitoring or deepfake detection. The local server does not persist submitted content. Do not paste passwords or OTPs. Always verify requests independently.
+Scores are illustrative heuristics, not calibrated fraud probabilities. A low score does not imply safety. No automatic link opening, payment interception, call monitoring or deepfake detection. The local server does not persist submitted content. It accepts only loopback Host headers and same-origin browser requests, limits request bodies, and rejects ambiguous framing. Do not paste passwords or OTPs. Always verify requests independently.
 
 ## Project provenance
 
