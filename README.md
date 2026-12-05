@@ -12,6 +12,12 @@ python3 app.py
 
 Open http://127.0.0.1:8000. Paste suspicious content to see warning signs and recommended next steps.
 
+## Payment and link inspection
+
+- Detects UPI payment intents embedded in messages as well as standalone decoded QR payloads; flags missing or ambiguous recipients, invalid amounts, unsupported intents and unexpected currencies.
+- Extracts actual web destination hostnames (including after URL user-info) and displays them as non-clickable text. Flags IPv4/IPv6 addresses, Unicode or Punycode domains, malformed URLs and common shorteners.
+- These are local syntax and heuristic checks, not verification of recipient ownership, domain reputation or payment authenticity. UPI recipient and amount fields are not returned in the results.
+
 ## Optional local AI
 
 Install Ollama from https://ollama.com/download, start the local service, and run:

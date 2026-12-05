@@ -1,7 +1,8 @@
 """Local, explainable scam triage. No external requests."""
+import ipaddress
 import re
 import unicodedata
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 RULES = (
     ("urgency", r"\b(?:urgent|immediately|act now|within \d+ (?:minutes|hours)|last chance)\b|तुरंत|अभी", 15, "Pressure to act quickly."),
@@ -14,6 +15,36 @@ RULES = (
     ("secrecy", r"\b(?:do not tell|keep this secret|don't tell anyone)\b", 20, "A request for secrecy is present."),
 )
 URL = re.compile(r"(?:https?://|www\.)[^\s<>\"']+", re.I)
+
+UPI = re.compile(r"\bupi://[^\s<>\"']+", re.I)
+
+def _is_ip(host):
+    try:
+        ipaddress.ip_address(host)
+        return True
+    except ValueError:
+        return False
+
+def _check_upi(raw, add):
+    """Inspect payment intent locally; never return recipient or query data."""
+    add("upi_payload", 15, "UPI payment payload: verify the recipient and amount in your payment app. Entering a UPI PIN authorizes a payment, not receipt of money.")
+    try:
+        parsed = urlsplit(raw.rstrip(".,;!?)"))
+        fields = parse_qs(parsed.query, keep_blank_values=True, max_num_fields=100)
+        if parsed.netloc != "pay" or parsed.path not in ("", "/"):
+            raise ValueError("Unsupported payment intent")
+        recipients = fields.get("pa", [])
+        if len(recipients) != 1 or not re.fullmatch(r"[^@\s]+@[^@\s]+", recipients[0]):
+            raise ValueError("Missing, ambiguous or malformed recipient")
+        amounts = fields.get("am", [])
+        if amounts and (len(amounts) != 1 or
+                        not re.fullmatch(r"\d+(?:\.\d{1,2})?", amounts[0], re.ASCII) or
+                        not any(c in "123456789" for c in amounts[0])):
+            raise ValueError("Invalid or ambiguous payment amount")
+        if "cu" in fields and fields["cu"] != ["inr"]:
+            raise ValueError("Unexpected currency")
+    except ValueError:
+        add("upi_invalid", 20, "A UPI link has missing, ambiguous or unsupported payment details. Do not approve it without independently verifying the request.")
 
 def analyze(text):
     if not isinstance(text, str) or not text.strip():
@@ -33,22 +64,25 @@ def analyze(text):
         try:
             parsed = urlsplit(raw if not raw.startswith("www.") else "https://" + raw)
             host = parsed.hostname or ""
+            if not host:
+                raise ValueError("Missing hostname")
+            _ = parsed.port  # Validate malformed or out-of-range ports.
         except ValueError:
             add("malformed_url", 15, "A URL could not be parsed.")
             continue
         links.append(host)
-        if parsed.username or parsed.password:
+        if parsed.username is not None or parsed.password is not None:
             add("url_userinfo", 25, "A URL contains user-info before the actual host.")
         if parsed.scheme == "http":
             add("unencrypted", 10, "A link uses unencrypted HTTP.")
-        if host.startswith("xn--") or ".xn--" in host:
+        if not host.isascii() or host.startswith("xn--") or ".xn--" in host:
             add("idn", 10, "An internationalized domain needs independent verification.")
-        if re.fullmatch(r"\d{1,3}(?:\.\d{1,3}){3}", host):
+        if _is_ip(host):
             add("ip_host", 15, "A link uses a numeric IP address.")
-        if host in {"bit.ly", "tinyurl.com", "t.co", "cutt.ly", "is.gd"}:
+        if host.rstrip(".") in {"bit.ly", "tinyurl.com", "t.co", "cutt.ly", "is.gd"}:
             add("short_url", 10, "A shortened URL hides its destination.")
-    if normalized.strip().startswith("upi://"):
-        add("upi_payload", 15, "UPI payment payload: verify the recipient and amount in your payment app.")
+    for payload in UPI.findall(normalized)[:20]:
+        _check_upi(payload, add)
     score = min(100, sum(f["weight"] for f in findings.values()))
     level = "high" if score >= 65 else "review" if score >= 30 else "limited signals"
     return {

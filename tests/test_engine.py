@@ -16,6 +16,49 @@ class EngineTests(unittest.TestCase):
         self.assertIn("url_userinfo", {f["id"] for f in result["findings"]})
     def test_upi(self):
         self.assertIn("upi_payload", {f["id"] for f in analyze("upi://pay?pa=demo@example")["findings"]})
+    def test_embedded_upi(self):
+        result = analyze("Please scan: upi://pay?pa=demo@example&am=15.50&cu=INR")
+        ids = {f["id"] for f in result["findings"]}
+        self.assertIn("upi_payload", ids)
+        self.assertNotIn("upi_invalid", ids)
+        self.assertNotIn("demo@example", str(result))
+    def test_upi_optional_amount(self):
+        result = analyze("upi://pay?pa=demo@example")
+        self.assertNotIn("upi_invalid", {f["id"] for f in result["findings"]})
+    def test_invalid_upi(self):
+        for payload in (
+            "upi://pay?am=10",
+            "upi://pay?pa=demo@example&pa=other@example",
+            "upi://pay?pa=demo@example&am=10&am=20",
+            "upi://pay?pa=demo@example&am=-10",
+            "upi://pay?pa=demo@example&am=0.00",
+            "upi://pay?pa=demo@example&am=1e3",
+            "upi://pay?pa=demo@example&cu=USD",
+            "upi://unknown?pa=demo@example",
+        ):
+            with self.subTest(payload=payload):
+                self.assertIn("upi_invalid", {f["id"] for f in analyze(payload)["findings"]})
+    def test_duplicate_upi_findings(self):
+        result = analyze("upi://pay?am=10 upi://pay?am=20")
+        ids = [f["id"] for f in result["findings"]]
+        self.assertEqual(ids.count("upi_payload"), 1)
+        self.assertEqual(ids.count("upi_invalid"), 1)
+    def test_ipv6_and_unicode_hosts(self):
+        result = analyze("https://[2001:db8::1]/ https://éxample.test")
+        self.assertEqual(result["hosts"], ["2001:db8::1", "éxample.test"])
+        self.assertTrue({"ip_host", "idn"} <= {f["id"] for f in result["findings"]})
+    def test_malformed_web_url(self):
+        for url in ("https:///path", "https://example.test:99999", "https://example.test:bad"):
+            with self.subTest(url=url):
+                result = analyze(url)
+                self.assertIn("malformed_url", {f["id"] for f in result["findings"]})
+                self.assertEqual(result["hosts"], [])
+    def test_shortener_with_dns_root_dot(self):
+        result = analyze("https://bit.ly./abc")
+        self.assertIn("short_url", {f["id"] for f in result["findings"]})
+    def test_empty_userinfo_is_flagged(self):
+        result = analyze("https://@example.test/")
+        self.assertIn("url_userinfo", {f["id"] for f in result["findings"]})
     def test_hindi(self):
         self.assertGreater(analyze("तुरंत ओटीपी भेजें")["score"], 0)
     def test_invalid(self):
