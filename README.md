@@ -16,6 +16,10 @@ Open http://127.0.0.1:8000. Paste suspicious content to see warning signs and re
 
 The engine includes explainable warning signs for digital arrest, suspicious KYC updates, prepaid tasks, refund/QR tricks, and employment offers requesting upfront fees. These are contextual text patterns, not proof of criminal activity.
 
+## Contextual response playbook
+
+The dashboard prioritizes practical next steps for the warning signs detected, including payment requests, remote-access scams, credential exposure, suspicious links and impersonation. General safety guidance remains available for every result. Advice is deterministic and works without an AI model.
+
 ## Payment and link inspection
 
 - Detects UPI payment intents embedded in messages as well as standalone decoded QR payloads; flags missing or ambiguous recipients, invalid amounts, unsupported intents and unexpected currencies.

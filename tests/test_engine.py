@@ -77,6 +77,27 @@ class EngineTests(unittest.TestCase):
             with self.subTest(message=message):
                 self.assertEqual(analyze(message)["score"], 0)
 
+    def test_contextual_advice(self):
+        cases = (
+            ("Digital arrest", "End the call"),
+            ("Install AnyDesk", "disconnect the session"),
+            ("upi://pay?pa=demo@example", "collect request"),
+            ("Update your KYC", "official app or website"),
+            ("Prepaid task", "Do not pay upfront"),
+            ("https://bit.ly/abc", "Avoid the supplied link"),
+        )
+        for message, expected in cases:
+            with self.subTest(message=message):
+                advice = analyze(message)["advice"]
+                self.assertTrue(any(expected in item for item in advice))
+                self.assertTrue(any("1930" in item for item in advice))
+
+    def test_advice_deduplicated_and_generic_fallback(self):
+        advice = analyze("digital arrest by police with legal action")["advice"]
+        self.assertEqual(len(advice), len(set(advice)))
+        self.assertEqual(sum("End the call" in item for item in advice), 1)
+        self.assertEqual(len(analyze("See you at lunch")["advice"]), 4)
+
     def test_hindi(self):
         self.assertGreater(analyze("तुरंत ओटीपी भेजें")["score"], 0)
     def test_invalid(self):

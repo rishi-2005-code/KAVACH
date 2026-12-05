@@ -51,6 +51,27 @@ def _check_upi(raw, add):
     except ValueError:
         add("upi_invalid", 20, "A UPI link has missing, ambiguous or unsupported payment details. Do not approve it without independently verifying the request.")
 
+# Static advice is selected from finding IDs, never from untrusted input.
+RESPONSE_PLAYBOOK = (
+    (("digital_arrest", "impersonation", "threat"), "End the call or chat if pressured. Contact the agency or institution through its independently verified number."),
+    (("remote_access",), "If you granted remote access, disconnect the session and network, then seek trusted device support. Contact your bank from a separate trusted device if financial accounts were exposed."),
+    (("upi_payload", "upi_invalid", "refund_trick"), "Check the payee and amount in your payment app. Never approve a collect request or enter a UPI PIN merely to receive money."),
+    (("kyc_pressure", "credentials"), "Use the institution's official app or website directly. If you disclosed credentials, contact the institution and change affected passwords from a trusted device."),
+    (("task_scam", "job_fee", "reward"), "Do not pay upfront to unlock earnings, prizes or jobs. Verify the employer or offer independently."),
+    (("url_userinfo", "idn", "ip_host", "short_url", "malformed_url", "unencrypted"), "Avoid the supplied link. Open the known official website or app independently instead."),
+)
+
+def _advice_for(findings):
+    advice = [message for keys, message in RESPONSE_PLAYBOOK
+              if any(key in findings for key in keys)]
+    advice.extend([
+        "Do not share OTPs, passwords, or UPI PINs.",
+        "Verify the sender or recipient through an independently obtained official channel.",
+        "Do not open links or approve payments solely because of this result.",
+        "If money was lost in India, contact your bank and report promptly via 1930 or cybercrime.gov.in."
+    ])
+    return advice
+
 def analyze(text):
     if not isinstance(text, str) or not text.strip():
         raise ValueError("Enter a message, URL, or decoded QR payload.")
@@ -93,11 +114,6 @@ def analyze(text):
     return {
         "score": score, "level": level, "findings": list(findings.values()),
         "hosts": list(dict.fromkeys(links)),
-        "advice": [
-            "Do not share OTPs, passwords, or UPI PINs.",
-            "Verify the sender or recipient through an independently obtained official channel.",
-            "Do not open links or approve payments solely because of this result.",
-            "If money was lost in India, contact your bank and report promptly via 1930 or cybercrime.gov.in."
-        ],
+        "advice": _advice_for(findings),
         "disclaimer": "Heuristic triage only; the score is not a probability or a safety guarantee."
     }
