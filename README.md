@@ -34,7 +34,7 @@ Install Ollama from https://ollama.com/download, start the local service, and ru
 ollama pull llama3.2:3b
 ```
 
-Enable the optional checkbox in the dashboard. The model explains warning signs and never changes the heuristic verdict. If Ollama is unavailable, the rule-based result still appears.
+Enable the optional checkbox in the dashboard. The model explains warning signs and never changes the heuristic verdict. If Ollama is unavailable or returns an invalid or oversized response, the rule-based result still appears. The local AI client disables proxies and HTTP redirects and limits response size.
 
 ## Test
 

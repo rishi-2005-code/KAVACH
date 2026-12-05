@@ -1,8 +1,33 @@
 """Optional local LLM explanations. The deterministic verdict is never overridden."""
 import json
-from urllib.request import Request, build_opener, ProxyHandler
+from urllib.request import HTTPRedirectHandler, Request, build_opener, ProxyHandler
 
 ENDPOINT = "http://127.0.0.1:11434/api/generate"
+MAX_RESPONSE_BYTES = 128000
+
+
+class NoRedirect(HTTPRedirectHandler):
+    """Never follow a redirect away from the configured local endpoint."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def _read_response(response):
+    raw = response.read(MAX_RESPONSE_BYTES + 1)
+    if len(raw) > MAX_RESPONSE_BYTES:
+        raise ValueError("Ollama response exceeds the size limit.")
+    try:
+        data = json.loads(raw)
+    except (ValueError, RecursionError) as exc:
+        raise ValueError("Ollama returned invalid JSON.") from exc
+    if not isinstance(data, dict):
+        raise ValueError("Ollama returned an unexpected response.")
+    output = data.get("response")
+    if not isinstance(output, str) or not output.strip():
+        raise ValueError("Ollama returned no explanation.")
+    return output.strip()[:3000]
+
 
 def explain(result):
     # Send only generated warning descriptions, not the original message or URLs.
@@ -14,9 +39,5 @@ def explain(result):
                        "options": {"num_predict": 200, "temperature": 0.2}}).encode()
     request = Request(ENDPOINT, data=body, headers={"Content-Type": "application/json"}, method="POST")
     # Do not use environment-configured HTTP proxies for the loopback service.
-    with build_opener(ProxyHandler({})).open(request, timeout=25) as response:
-        data = json.loads(response.read(128000))
-    output = data.get("response")
-    if not isinstance(output, str) or not output.strip():
-        raise ValueError("Ollama returned no explanation.")
-    return output.strip()[:3000]
+    with build_opener(ProxyHandler({}), NoRedirect()).open(request, timeout=25) as response:
+        return _read_response(response)
