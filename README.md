@@ -12,6 +12,10 @@ python3 app.py
 
 Open http://127.0.0.1:8000. Paste suspicious content to see warning signs and recommended next steps.
 
+## India-focused scam patterns
+
+The engine includes explainable warning signs for digital arrest, suspicious KYC updates, prepaid tasks, refund/QR tricks, and employment offers requesting upfront fees. These are contextual text patterns, not proof of criminal activity.
+
 ## Payment and link inspection
 
 - Detects UPI payment intents embedded in messages as well as standalone decoded QR payloads; flags missing or ambiguous recipients, invalid amounts, unsupported intents and unexpected currencies.

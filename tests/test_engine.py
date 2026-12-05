@@ -59,6 +59,24 @@ class EngineTests(unittest.TestCase):
     def test_empty_userinfo_is_flagged(self):
         result = analyze("https://@example.test/")
         self.assertIn("url_userinfo", {f["id"] for f in result["findings"]})
+    def test_india_specific_scam_patterns(self):
+        for message, finding in (
+            ("You are under digital arrest", "digital_arrest"),
+            ("डिजिटल अरेस्ट", "digital_arrest"),
+            ("Update your KYC immediately", "kyc_pressure"),
+            ("Join our prepaid task group", "task_scam"),
+            ("Scan this QR code to receive a refund", "refund_trick"),
+            ("Job offer requires a training fee", "job_fee"),
+        ):
+            with self.subTest(message=message):
+                self.assertIn(finding, {f["id"] for f in analyze(message)["findings"]})
+
+    def test_new_patterns_avoid_generic_mentions(self):
+        for message in ("KYC documents are ready", "Job interview tomorrow",
+                        "Refund received yesterday", "Telegram group for classmates"):
+            with self.subTest(message=message):
+                self.assertEqual(analyze(message)["score"], 0)
+
     def test_hindi(self):
         self.assertGreater(analyze("तुरंत ओटीपी भेजें")["score"], 0)
     def test_invalid(self):

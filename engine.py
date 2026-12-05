@@ -13,6 +13,11 @@ RULES = (
     ("reward", r"\b(?:lottery|guaranteed returns|prize|free gift|won a reward|double your money)\b", 20, "An unsolicited reward or unusually attractive return is mentioned."),
     ("remote_access", r"\b(?:anydesk|teamviewer|screen sharing|remote access)\b", 25, "Remote access or screen sharing is mentioned."),
     ("secrecy", r"\b(?:do not tell|keep this secret|don't tell anyone)\b", 20, "A request for secrecy is present."),
+    ("digital_arrest", r"\b(?:digital arrest|video call arrest)\b|डिजिटल\s+अरेस्ट|डिजिटल\s+गिरफ्तारी", 30, "A digital-arrest claim is a warning sign; verify with the actual authorities independently."),
+    ("kyc_pressure", r"\b(?:kyc|know your customer)\b.{0,60}\b(?:expire[ds]?|update|suspend(?:ed)?|block(?:ed)?|verify)\b|\b(?:update|verify|renew)\b.{0,30}\bkyc\b|केवाईसी.{0,30}(?:बंद|अपडेट)", 20, "A request to update or verify KYC may be impersonating a financial institution."),
+    ("task_scam", r"\b(?:prepaid task|recharge task|merchant task|paid review task|telegram task)\b", 25, "A paid-task or recharge-task offer may involve escalating deposits."),
+    ("refund_trick", r"\b(?:scan|enter|share)\b.{0,45}\b(?:qr(?: code)?|upi pin)\b.{0,45}\b(?:receive|refund|cashback)\b|\b(?:receive|refund|cashback)\b.{0,45}\b(?:scan|enter|share)\b.{0,45}\b(?:qr(?: code)?|upi pin)\b", 30, "A request to scan a QR or enter a PIN to receive a refund may actually authorize a payment."),
+    ("job_fee", r"\b(?:job|interview|offer letter|recruitment|joining)\b.{0,70}\b(?:security deposit|training fee|registration fee|processing fee)\b|\b(?:security deposit|training fee|registration fee|processing fee)\b.{0,70}\b(?:job|interview|offer letter|recruitment|joining)\b", 25, "An employment offer tied to an upfront fee needs independent verification."),
 )
 URL = re.compile(r"(?:https?://|www\.)[^\s<>\"']+", re.I)
 
