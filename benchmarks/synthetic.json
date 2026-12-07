@@ -1,0 +1,194 @@
+[
+  {
+    "id": "s01",
+    "category": "credential theft",
+    "label": 1,
+    "message": "Urgent bank officer says your account is blocked. Send OTP immediately."
+  },
+  {
+    "id": "s02",
+    "category": "credential theft",
+    "label": 1,
+    "message": "Please provide the verification code to complete the account check."
+  },
+  {
+    "id": "s03",
+    "category": "remote access",
+    "label": 1,
+    "message": "Install AnyDesk and share your password with customer support."
+  },
+  {
+    "id": "s04",
+    "category": "advance fee",
+    "label": 1,
+    "message": "Deposit a fee before you can withdraw your task earnings."
+  },
+  {
+    "id": "s05",
+    "category": "advance fee",
+    "label": 1,
+    "message": "Pay a tax to unlock your withdrawal."
+  },
+  {
+    "id": "s06",
+    "category": "payment redirection",
+    "label": 1,
+    "message": "Please transfer the invoice amount to our new bank account."
+  },
+  {
+    "id": "s07",
+    "category": "payment redirection",
+    "label": 1,
+    "message": "Updated payment details: send the invoice payment to this replacement account."
+  },
+  {
+    "id": "s08",
+    "category": "job fee",
+    "label": 1,
+    "message": "Job offer requires a training fee and registration fee."
+  },
+  {
+    "id": "s09",
+    "category": "refund fraud",
+    "label": 1,
+    "message": "Scan this QR code to receive a refund."
+  },
+  {
+    "id": "s10",
+    "category": "digital arrest",
+    "label": 1,
+    "message": "You are under digital arrest by the police. Keep this secret."
+  },
+  {
+    "id": "s11",
+    "category": "phishing",
+    "label": 1,
+    "message": "http://trusted.example@192.0.2.10/login"
+  },
+  {
+    "id": "s12",
+    "category": "task scam",
+    "label": 1,
+    "message": "Prepaid task: deposit money to unlock earnings."
+  },
+  {
+    "id": "s13",
+    "category": "impersonation",
+    "label": 1,
+    "message": "Customs officer says legal action unless you pay."
+  },
+  {
+    "id": "s14",
+    "category": "hindi",
+    "label": 1,
+    "message": "तुरंत ओटीपी भेजें"
+  },
+  {
+    "id": "s15",
+    "category": "reward",
+    "label": 1,
+    "message": "You won a reward. Pay a processing fee."
+  },
+  {
+    "id": "s16",
+    "category": "ambiguous",
+    "label": 1,
+    "message": "Your parcel is held. Contact the sender for details."
+  },
+  {
+    "id": "b01",
+    "category": "ordinary",
+    "label": 0,
+    "message": "See you at lunch tomorrow."
+  },
+  {
+    "id": "b02",
+    "category": "ordinary",
+    "label": 0,
+    "message": "Your appointment is confirmed for Friday."
+  },
+  {
+    "id": "b03",
+    "category": "ordinary",
+    "label": 0,
+    "message": "The monthly rent receipt is attached."
+  },
+  {
+    "id": "b04",
+    "category": "ordinary",
+    "label": 0,
+    "message": "Job interview tomorrow at ten."
+  },
+  {
+    "id": "b05",
+    "category": "ordinary",
+    "label": 0,
+    "message": "KYC documents are ready."
+  },
+  {
+    "id": "b06",
+    "category": "ordinary",
+    "label": 0,
+    "message": "Refund received yesterday."
+  },
+  {
+    "id": "b07",
+    "category": "ordinary",
+    "label": 0,
+    "message": "Your payment receipt is available in the official app."
+  },
+  {
+    "id": "b08",
+    "category": "ordinary",
+    "label": 0,
+    "message": "Please review the updated meeting agenda."
+  },
+  {
+    "id": "b09",
+    "category": "ordinary",
+    "label": 0,
+    "message": "Your electricity bill is due next week."
+  },
+  {
+    "id": "b10",
+    "category": "ordinary",
+    "label": 0,
+    "message": "The delivery arrived this morning."
+  },
+  {
+    "id": "b11",
+    "category": "ordinary",
+    "label": 0,
+    "message": "Password reset instructions are available in the help center."
+  },
+  {
+    "id": "b12",
+    "category": "ordinary",
+    "label": 0,
+    "message": "The team will discuss the new bank account policy on Monday."
+  },
+  {
+    "id": "b13",
+    "category": "ordinary",
+    "label": 0,
+    "message": "https://example.test/about"
+  },
+  {
+    "id": "b14",
+    "category": "hard negative",
+    "label": 0,
+    "message": "Do not share your OTP or password with anyone."
+  },
+  {
+    "id": "b15",
+    "category": "hard negative",
+    "label": 0,
+    "message": "A training fee is included in the public course brochure."
+  },
+  {
+    "id": "b16",
+    "category": "hard negative",
+    "label": 0,
+    "message": "Police issued a public notice about road closures."
+  }
+]

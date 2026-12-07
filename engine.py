@@ -5,6 +5,9 @@ import unicodedata
 from urllib.parse import parse_qs, urlsplit
 
 RULES = (
+    ("credential_request", r"\b(?:send|share|tell|provide|enter|confirm|read out)\b.{0,40}\b(?:otp|one.time password|upi pin|cvv|password|verification code)\b|\b(?:otp|upi pin|cvv|verification code)\b.{0,30}\b(?:send|share|tell|provide|read out)\b", 20, "An explicit request for a sensitive credential needs independent verification."),
+    ("advance_withdrawal", r"\b(?:withdraw|withdrawal|release|unlock)\b.{0,65}\b(?:deposit|fee|tax|recharge)\b|\b(?:deposit|fee|tax|recharge)\b.{0,65}\b(?:withdraw|withdrawal|release|unlock)\b", 25, "A fee or deposit tied to releasing funds may indicate advance-fee fraud."),
+    ("payment_redirection", r"\b(?:new|different|changed|updated|replacement)\s+(?:bank\s+)?(?:account|upi id|payment details)\b.{0,60}\b(?:pay|transfer|send|invoice)\b|\b(?:pay|transfer|send|invoice)\b.{0,60}\b(?:new|different|changed|updated|replacement)\s+(?:bank\s+)?(?:account|upi id|payment details)\b", 35, "A change in payment destination must be verified with the original recipient."),
     ("urgency", r"\b(?:urgent|immediately|act now|within \d+ (?:minutes|hours)|last chance)\b|तुरंत|अभी", 15, "Pressure to act quickly."),
     ("credentials", r"\b(?:otp|one.time password|password|upi pin|cvv|verification code)\b|ओटीपी|पिन", 30, "Sensitive credentials or verification codes are mentioned."),
     ("payment", r"\b(?:pay|transfer|deposit|send money|processing fee|advance fee|registration fee)\b|भुगतान|पैसे भेज", 20, "A payment or money transfer is requested."),

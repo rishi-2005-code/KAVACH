@@ -36,6 +36,12 @@ ollama pull llama3.2:3b
 
 Enable the optional checkbox in the dashboard. The model explains warning signs and never changes the heuristic verdict. If Ollama is unavailable or returns an invalid or oversized response, the rule-based result still appears. The local AI client disables proxies and HTTP redirects and limits response size.
 
+## Offline benchmark
+
+Run `python3 benchmark.py` to compute a confusion matrix, accuracy, precision, recall, F1 and false-positive rate at the default review threshold (30). Use `--threshold 65` to inspect the high-risk cutoff. The 32 labeled, fictional cases include ordinary messages, ambiguous cases and hard negatives. No messages are sent externally. The dataset was authored alongside these rules, so results measure regression behavior, not independent or real-world accuracy. Review the errors and validate against independently labeled examples before deployment.
+
+New indicators cover explicit credential requests, fees tied to withdrawals, and changed payment destinations. They are warnings, not proof of fraud.
+
 ## Test
 
 ```bash
