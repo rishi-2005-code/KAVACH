@@ -47,13 +47,22 @@ def compare(cases, threshold=30):
                       if before[metric] is not None and after[metric] is not None else None
                       for metric in ("accuracy", "precision", "recall", "f1", "false_positive_rate")}}
 
+def sweep(cases, thresholds=(20,30,40,50,65,80)):
+    cases = list(cases)
+    scores = {case["message"]: analyze(case["message"]) for case in cases}
+    return [{k:v for k,v in evaluate(cases,t,scores.__getitem__).items()
+             if k != "errors"} for t in thresholds]
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--threshold",type=int,default=30)
     parser.add_argument("--dataset",type=Path,default=DATA)
-    parser.add_argument("--compare",action="store_true")
+    modes=parser.add_mutually_exclusive_group()
+    modes.add_argument("--compare",action="store_true")
+    modes.add_argument("--sweep",action="store_true")
     args=parser.parse_args()
     cases=json.loads(args.dataset.read_text(encoding="utf-8"))
-    print(json.dumps(compare(cases,args.threshold) if args.compare else evaluate(cases,args.threshold),indent=2))
+    result = sweep(cases) if args.sweep else compare(cases,args.threshold) if args.compare else evaluate(cases,args.threshold)
+    print(json.dumps(result,indent=2))
 if __name__=="__main__":
     main()
