@@ -59,8 +59,9 @@ RESPONSE_PLAYBOOK = (
     (("digital_arrest", "impersonation", "threat"), "End the call or chat if pressured. Contact the agency or institution through its independently verified number."),
     (("remote_access",), "If you granted remote access, disconnect the session and network, then seek trusted device support. Contact your bank from a separate trusted device if financial accounts were exposed."),
     (("upi_payload", "upi_invalid", "refund_trick"), "Check the payee and amount in your payment app. Never approve a collect request or enter a UPI PIN merely to receive money."),
-    (("kyc_pressure", "credentials"), "Use the institution's official app or website directly. If you disclosed credentials, contact the institution and change affected passwords from a trusted device."),
-    (("task_scam", "job_fee", "reward"), "Do not pay upfront to unlock earnings, prizes or jobs. Verify the employer or offer independently."),
+    (("kyc_pressure", "credentials", "credential_request"), "Use the institution's official app or website directly. If you disclosed credentials, contact the institution and change affected passwords from a trusted device."),
+    (("payment_redirection",), "Confirm changed payment details using a previously known contact method for the original recipient. Do not use the contact details supplied in the change request."),
+    (("task_scam", "job_fee", "reward", "advance_withdrawal"), "Do not pay upfront to unlock earnings, prizes or jobs. Verify the employer or offer independently."),
     (("url_userinfo", "idn", "ip_host", "short_url", "malformed_url", "unencrypted"), "Avoid the supplied link. Open the known official website or app independently instead."),
 )
 

@@ -92,6 +92,18 @@ class EngineTests(unittest.TestCase):
                 self.assertTrue(any(expected in item for item in advice))
                 self.assertTrue(any("1930" in item for item in advice))
 
+    def test_payment_redirection_and_withdrawal_advice(self):
+        for message, finding, expected in (
+            ("Please transfer the invoice amount to our new bank account",
+             "payment_redirection", "previously known contact"),
+            ("Pay a fee to unlock your withdrawal",
+             "advance_withdrawal", "Do not pay upfront"),
+        ):
+            with self.subTest(message=message):
+                result = analyze(message)
+                self.assertIn(finding, {f["id"] for f in result["findings"]})
+                self.assertTrue(any(expected in item for item in result["advice"]))
+
     def test_advice_deduplicated_and_generic_fallback(self):
         advice = analyze("digital arrest by police with legal action")["advice"]
         self.assertEqual(len(advice), len(set(advice)))
