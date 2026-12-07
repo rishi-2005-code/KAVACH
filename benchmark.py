@@ -31,12 +31,29 @@ def evaluate(cases, threshold=30, scorer=analyze):
             "false_positive_rate":divide(fp,fp+tn),"errors":errors,
             "dataset":"synthetic regression examples; not independently sampled"}
 
+NEW_INDICATORS = frozenset(("credential_request", "advance_withdrawal", "payment_redirection"))
+
+def previous_rules_score(message):
+    # Reconstruct the previous score from the unchanged original rule weights.
+    result = analyze(message)
+    return {"score": min(100, sum(f["weight"] for f in result["findings"]
+                                 if f["id"] not in NEW_INDICATORS))}
+
+def compare(cases, threshold=30):
+    before = evaluate(cases, threshold, previous_rules_score)
+    after = evaluate(cases, threshold)
+    return {"previous_rules": before, "updated_rules": after,
+            "delta": {metric: after[metric] - before[metric]
+                      if before[metric] is not None and after[metric] is not None else None
+                      for metric in ("accuracy", "precision", "recall", "f1", "false_positive_rate")}}
+
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--threshold",type=int,default=30)
     parser.add_argument("--dataset",type=Path,default=DATA)
+    parser.add_argument("--compare",action="store_true")
     args=parser.parse_args()
     cases=json.loads(args.dataset.read_text(encoding="utf-8"))
-    print(json.dumps(evaluate(cases,args.threshold),indent=2))
+    print(json.dumps(compare(cases,args.threshold) if args.compare else evaluate(cases,args.threshold),indent=2))
 if __name__=="__main__":
     main()

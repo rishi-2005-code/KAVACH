@@ -1,6 +1,6 @@
 import json
 import unittest
-from benchmark import evaluate, DATA
+from benchmark import evaluate, compare, DATA
 from engine import analyze
 
 class BenchmarkTests(unittest.TestCase):
@@ -25,3 +25,10 @@ class BenchmarkTests(unittest.TestCase):
         self.assertEqual(r["cases"],32)
         self.assertEqual(sum(r[k] for k in ("tp","tn","fp","fn")),32)
         self.assertTrue(0 <= r["f1"] <= 1)
+    def test_comparison(self):
+        cases=json.loads(DATA.read_text(encoding="utf-8"))
+        report=compare(cases)
+        self.assertEqual(report["previous_rules"]["cases"],32)
+        self.assertEqual(report["updated_rules"]["cases"],32)
+        self.assertGreater(report["updated_rules"]["recall"],report["previous_rules"]["recall"])
+        self.assertEqual(report["updated_rules"]["fp"],report["previous_rules"]["fp"])
