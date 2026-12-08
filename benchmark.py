@@ -1,25 +1,34 @@
 """Offline synthetic benchmark. Not a real-world accuracy claim."""
 import argparse
 import json
+import math
 from pathlib import Path
 from engine import analyze
 
 DATA = Path(__file__).with_name("benchmarks") / "synthetic.json"
 
 def evaluate(cases, threshold=30, scorer=analyze):
-    if not isinstance(threshold,int) or not 1 <= threshold <= 100:
+    if type(threshold) is not int or not 1 <= threshold <= 100:
         raise ValueError("threshold must be 1–100")
     counts = dict(tp=0, fp=0, tn=0, fn=0)
     errors = []
+    categories = {}
     seen = set()
     for case in cases:
-        if case["id"] in seen or case["label"] not in (0,1):
+        if (not isinstance(case["id"],str) or not case["id"] or case["id"] in seen
+                or type(case["label"]) is not int or case["label"] not in (0,1)
+                or not isinstance(case["category"],str) or not case["category"]):
             raise ValueError("Invalid case ID or label")
         seen.add(case["id"])
-        positive = scorer(case["message"])["score"] >= threshold
+        score = scorer(case["message"])["score"]
+        if type(score) not in (int,float) or not 0 <= score <= 100 or not math.isfinite(score):
+            raise ValueError("Invalid benchmark score")
+        positive = score >= threshold
         expected = bool(case["label"])
         key = ("tp" if expected else "fp") if positive else ("fn" if expected else "tn")
         counts[key] += 1
+        group = categories.setdefault(case['category'],dict(tp=0,fp=0,tn=0,fn=0))
+        group[key] += 1
         if key in ("fp","fn"):
             errors.append({"id":case["id"],"category":case["category"],"error":key})
     tp,fp,tn,fn = (counts[k] for k in ("tp","fp","tn","fn"))
@@ -29,6 +38,10 @@ def evaluate(cases, threshold=30, scorer=analyze):
             "accuracy":divide(tp+tn,len(seen)),"precision":divide(tp,tp+fp),
             "recall":divide(tp,tp+fn),"f1":divide(2*tp,2*tp+fp+fn),
             "false_positive_rate":divide(fp,fp+tn),"errors":errors,
+            "categories":{name:{**group,"cases":sum(group.values()),
+                                "recall":divide(group["tp"],group["tp"]+group["fn"]),
+                                "false_positive_rate":divide(group["fp"],group["fp"]+group["tn"])}
+                          for name,group in sorted(categories.items())},
             "dataset":"synthetic regression examples; not independently sampled"}
 
 NEW_INDICATORS = frozenset(("credential_request", "advance_withdrawal", "payment_redirection"))
@@ -40,6 +53,7 @@ def previous_rules_score(message):
                                  if f["id"] not in NEW_INDICATORS))}
 
 def compare(cases, threshold=30):
+    cases = list(cases)
     before = evaluate(cases, threshold, previous_rules_score)
     after = evaluate(cases, threshold)
     return {"previous_rules": before, "updated_rules": after,

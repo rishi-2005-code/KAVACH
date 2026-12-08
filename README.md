@@ -55,3 +55,5 @@ Scores are illustrative heuristics, not calibrated fraud probabilities. A low sc
 ## Project provenance
 
 This is a fresh implementation inspired by the general idea of consumer scam protection and the public KAVACH project at https://github.com/Zero-errorFT/Kavach. No source code from that repository is included. This prototype was created with AI assistance for the repository owner; see commit history for its development.
+
+Benchmark reports also include per-category confusion counts, recall and false-positive rates. A null metric means that its denominator is zero; small synthetic categories should not be interpreted as reliable real-world performance estimates.

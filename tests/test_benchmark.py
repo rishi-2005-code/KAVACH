@@ -39,3 +39,21 @@ class BenchmarkTests(unittest.TestCase):
         self.assertEqual(alerts,sorted(alerts,reverse=True))
         self.assertEqual(rows[1]["threshold"],30)
         self.assertEqual(rows[1]["tp"],evaluate(cases)["tp"])
+    def test_category_breakdown_and_generator_comparison(self):
+        cases=json.loads(DATA.read_text(encoding="utf-8"))
+        report=compare(iter(cases))
+        self.assertEqual(report["updated_rules"]["cases"],32)
+        groups=report["updated_rules"]["categories"]
+        self.assertEqual(sum(g["cases"] for g in groups.values()),32)
+        for key in ("tp","tn","fp","fn"):
+            self.assertEqual(sum(g[key] for g in groups.values()),report["updated_rules"][key])
+
+    def test_invalid_scores_and_labels_are_rejected(self):
+        case={"id":"demo","category":"test","label":1,"message":"test"}
+        for score in (float("nan"),float("inf"),-1,101,True,"30"):
+            with self.subTest(score=score), self.assertRaises(ValueError):
+                evaluate([case],scorer=lambda _:{"score":score})
+        with self.assertRaises(ValueError):
+            evaluate([dict(case,label=True)])
+        with self.assertRaises(ValueError):
+            evaluate([case],threshold=True)
