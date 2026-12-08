@@ -34,7 +34,13 @@ def evaluate(cases, threshold=30, scorer=analyze):
     tp,fp,tn,fn = (counts[k] for k in ("tp","fp","tn","fn"))
     def divide(a,b):
         return a/b if b else None
+    specificity=divide(tn,tn+fp)
+    recall=divide(tp,tp+fn)
+    denominator=math.sqrt((tp+fp)*(tp+fn)*(tn+fp)*(tn+fn))
     return {"threshold":threshold,"cases":len(seen),**counts,
+            "specificity":specificity,
+            "balanced_accuracy":(specificity+recall)/2 if specificity is not None and recall is not None else None,
+            "mcc":divide(tp*tn-fp*fn,denominator),
             "accuracy":divide(tp+tn,len(seen)),"precision":divide(tp,tp+fp),
             "recall":divide(tp,tp+fn),"f1":divide(2*tp,2*tp+fp+fn),
             "false_positive_rate":divide(fp,fp+tn),"errors":errors,
@@ -59,7 +65,7 @@ def compare(cases, threshold=30):
     return {"previous_rules": before, "updated_rules": after,
             "delta": {metric: after[metric] - before[metric]
                       if before[metric] is not None and after[metric] is not None else None
-                      for metric in ("accuracy", "precision", "recall", "f1", "false_positive_rate")}}
+                      for metric in ("accuracy", "precision", "recall", "f1", "false_positive_rate", "specificity", "balanced_accuracy", "mcc")}}
 
 def sweep(cases, thresholds=(20,30,40,50,65,80)):
     cases = list(cases)

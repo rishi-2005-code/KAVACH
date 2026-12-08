@@ -57,3 +57,16 @@ class BenchmarkTests(unittest.TestCase):
             evaluate([dict(case,label=True)])
         with self.assertRaises(ValueError):
             evaluate([case],threshold=True)
+    def test_imbalanced_and_undefined_metrics(self):
+        cases=[{"id":str(i),"category":"test","label":int(i==0),"message":"test"} for i in range(10)]
+        r=evaluate(cases,scorer=lambda _:{"score":0})
+        self.assertEqual(r["accuracy"],.9)
+        self.assertEqual(r["balanced_accuracy"],.5)
+        self.assertEqual(r["specificity"],1)
+        self.assertIsNone(r["mcc"])
+        r=evaluate(cases[:1],scorer=lambda _:{"score":100})
+        self.assertIsNone(r["balanced_accuracy"])
+        self.assertIsNone(r["specificity"])
+        r=evaluate([dict(cases[0],message="100"),dict(cases[1],message="0")],scorer=lambda s:{"score":int(s)})
+        self.assertEqual(r["mcc"],1)
+        self.assertEqual(r["balanced_accuracy"],1)
