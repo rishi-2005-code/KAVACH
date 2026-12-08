@@ -38,6 +38,16 @@ class EngineTests(unittest.TestCase):
         ):
             with self.subTest(payload=payload):
                 self.assertIn("upi_invalid", {f["id"] for f in analyze(payload)["findings"]})
+    def test_payment_uri_encoding_and_fragment(self):
+        for payload in ("upi://pay?pa=demo%ZZ@example",
+                        "upi://pay?pa=demo%00@example",
+                        "upi://pay?pa=demo%ff@example",
+                        "upi://pay?pa=demo@example&am",
+                        "upi://pay?pa=demo@example#am=20"):
+            with self.subTest(payload=payload):
+                self.assertIn("upi_invalid",{f["id"] for f in analyze(payload)["findings"]})
+        self.assertNotIn("upi_invalid",{f["id"] for f in analyze("upi://pay?pa=demo%40example&am=1.50")["findings"]})
+
     def test_duplicate_upi_findings(self):
         result = analyze("upi://pay?am=10 upi://pay?am=20")
         ids = [f["id"] for f in result["findings"]]

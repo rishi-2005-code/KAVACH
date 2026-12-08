@@ -38,7 +38,13 @@ def _check_upi(raw, add):
     add("upi_payload", 15, "UPI payment payload: verify the recipient and amount in your payment app. Entering a UPI PIN authorizes a payment, not receipt of money.")
     try:
         parsed = urlsplit(raw.rstrip(".,;!?)"))
-        fields = parse_qs(parsed.query, keep_blank_values=True, max_num_fields=100)
+        if parsed.fragment or re.search(r"%(?![0-9a-fA-F]{2})",parsed.query):
+            raise ValueError("Ambiguous payment URI")
+        fields = parse_qs(parsed.query, keep_blank_values=True, max_num_fields=100,
+                          strict_parsing=True, errors="strict")
+        if any(unicodedata.category(ch).startswith("C") for key, values in fields.items()
+               for value in [key,*values] for ch in value):
+            raise ValueError("Control characters in payment details")
         if parsed.netloc != "pay" or parsed.path not in ("", "/"):
             raise ValueError("Unsupported payment intent")
         recipients = fields.get("pa", [])
