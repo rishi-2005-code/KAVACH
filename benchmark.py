@@ -26,18 +26,45 @@ def validate_cases(cases):
         labels[case["message"]]=case["label"]
         yield case
 
+def roc_auc(scored):
+    """Rank-based ROC AUC, with half credit for equal scores.
+
+    Return None when either class is absent. This measures ranking, not
+    calibration or the quality of any particular decision threshold.
+    """
+    ordered=sorted(scored,key=lambda pair:pair[0])
+    positives=sum(label for _,label in ordered)
+    negatives=len(ordered)-positives
+    if not positives or not negatives:
+        return None
+    lower_negatives=0
+    credit=0.0
+    index=0
+    while index<len(ordered):
+        end=index+1
+        while end<len(ordered) and ordered[end][0]==ordered[index][0]:
+            end+=1
+        tied_positives=sum(label for _,label in ordered[index:end])
+        tied_negatives=end-index-tied_positives
+        credit+=tied_positives*(lower_negatives+0.5*tied_negatives)
+        lower_negatives+=tied_negatives
+        index=end
+    return credit/(positives*negatives)
+
 def evaluate(cases, threshold=30, scorer=analyze):
     if type(threshold) is not int or not 1 <= threshold <= 100:
         raise ValueError("threshold must be 1–100")
     counts = dict(tp=0, fp=0, tn=0, fn=0)
     errors = []
     categories = {}
+    scored = []
     seen = set()
     for case in validate_cases(cases):
         seen.add(case["id"])
         score = scorer(case["message"])["score"]
         if type(score) not in (int,float) or not 0 <= score <= 100 or not math.isfinite(score):
             raise ValueError("Invalid benchmark score")
+        scored.append((score,case['label']))
         positive = score >= threshold
         expected = bool(case["label"])
         key = ("tp" if expected else "fp") if positive else ("fn" if expected else "tn")
@@ -53,6 +80,7 @@ def evaluate(cases, threshold=30, scorer=analyze):
     recall=divide(tp,tp+fn)
     denominator=math.sqrt((tp+fp)*(tp+fn)*(tn+fp)*(tn+fn))
     return {"threshold":threshold,"cases":len(seen),**counts,
+            "roc_auc":roc_auc(scored),
             "specificity":specificity,
             "balanced_accuracy":(specificity+recall)/2 if specificity is not None and recall is not None else None,
             "mcc":divide(tp*tn-fp*fn,denominator),
@@ -80,7 +108,7 @@ def compare(cases, threshold=30):
     return {"previous_rules": before, "updated_rules": after,
             "delta": {metric: after[metric] - before[metric]
                       if before[metric] is not None and after[metric] is not None else None
-                      for metric in ("accuracy", "precision", "recall", "f1", "false_positive_rate", "specificity", "balanced_accuracy", "mcc")}}
+                      for metric in ("accuracy", "precision", "recall", "f1", "false_positive_rate", "specificity", "balanced_accuracy", "mcc", "roc_auc")}}
 
 def sweep(cases, thresholds=(20,30,40,50,65,80)):
     cases = list(validate_cases(cases))

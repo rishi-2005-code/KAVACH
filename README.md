@@ -59,3 +59,5 @@ This is a fresh implementation inspired by the general idea of consumer scam pro
 Benchmark reports also include per-category confusion counts, recall and false-positive rates. A null metric means that its denominator is zero; small synthetic categories should not be interpreted as reliable real-world performance estimates.
 
 The benchmark reports specificity, balanced accuracy (mean of sensitivity and specificity), and Matthews correlation coefficient (MCC). Undefined metrics are null rather than zero; these metrics help identify misleading overall accuracy when class counts are unequal.
+
+The benchmark also reports ROC AUC using score ranks, with half credit for ties. It measures discrimination independently of the decision threshold; it is null when either class is absent. ROC AUC on the synthetic examples is not an estimate of real-world performance or probability calibration.
