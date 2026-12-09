@@ -58,7 +58,7 @@ class BenchmarkTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             evaluate([case],threshold=True)
     def test_imbalanced_and_undefined_metrics(self):
-        cases=[{"id":str(i),"category":"test","label":int(i==0),"message":"test"} for i in range(10)]
+        cases=[{"id":str(i),"category":"test","label":int(i==0),"message":str(i)} for i in range(10)]
         r=evaluate(cases,scorer=lambda _:{"score":0})
         self.assertEqual(r["accuracy"],.9)
         self.assertEqual(r["balanced_accuracy"],.5)

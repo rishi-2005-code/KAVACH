@@ -7,6 +7,25 @@ from engine import analyze
 
 DATA = Path(__file__).with_name("benchmarks") / "synthetic.json"
 
+def validate_cases(cases):
+    seen_ids=set()
+    labels={}
+    for case in cases:
+        if not isinstance(case,dict) or not {"id","category","label","message"} <= case.keys():
+            raise ValueError("Invalid benchmark case schema")
+        if (not isinstance(case["message"],str) or not case["message"].strip()
+                or len(case["message"])>12000):
+            raise ValueError("Invalid benchmark message")
+        if (not isinstance(case["id"],str) or not case["id"].strip() or case["id"] in seen_ids
+                or type(case["label"]) is not int or case["label"] not in (0,1)
+                or not isinstance(case["category"],str) or not case["category"].strip()):
+            raise ValueError("Invalid case ID or label")
+        seen_ids.add(case["id"])
+        if case["message"] in labels and labels[case["message"]]!=case["label"]:
+            raise ValueError("Conflicting labels for identical message")
+        labels[case["message"]]=case["label"]
+        yield case
+
 def evaluate(cases, threshold=30, scorer=analyze):
     if type(threshold) is not int or not 1 <= threshold <= 100:
         raise ValueError("threshold must be 1–100")
@@ -14,11 +33,7 @@ def evaluate(cases, threshold=30, scorer=analyze):
     errors = []
     categories = {}
     seen = set()
-    for case in cases:
-        if (not isinstance(case["id"],str) or not case["id"] or case["id"] in seen
-                or type(case["label"]) is not int or case["label"] not in (0,1)
-                or not isinstance(case["category"],str) or not case["category"]):
-            raise ValueError("Invalid case ID or label")
+    for case in validate_cases(cases):
         seen.add(case["id"])
         score = scorer(case["message"])["score"]
         if type(score) not in (int,float) or not 0 <= score <= 100 or not math.isfinite(score):
@@ -68,7 +83,7 @@ def compare(cases, threshold=30):
                       for metric in ("accuracy", "precision", "recall", "f1", "false_positive_rate", "specificity", "balanced_accuracy", "mcc")}}
 
 def sweep(cases, thresholds=(20,30,40,50,65,80)):
-    cases = list(cases)
+    cases = list(validate_cases(cases))
     scores = {case["message"]: analyze(case["message"]) for case in cases}
     return [{k:v for k,v in evaluate(cases,t,scores.__getitem__).items()
              if k != "errors"} for t in thresholds]
