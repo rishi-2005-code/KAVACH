@@ -6,7 +6,7 @@ from engine import analyze
 class BenchmarkTests(unittest.TestCase):
     def test_metrics(self):
         cases=[{"id":str(i),"category":"test","label":label,"message":str(score)}
-               for i,(label,score) in enumerate([(1,90),(0,80),(1,0),(0,0)])]
+               for i,(label,score) in enumerate([(1,90),(0,80),(1,10),(0,0)])]
         r=evaluate(cases,scorer=lambda x:{"score":int(x)})
         self.assertEqual((r["tp"],r["fp"],r["tn"],r["fn"]),(1,1,1,1))
         self.assertEqual(r["f1"],.5)
