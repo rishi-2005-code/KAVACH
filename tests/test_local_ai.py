@@ -40,3 +40,12 @@ class LocalAITests(unittest.TestCase):
     def test_redirect_not_followed(self):
         handler = NoRedirect()
         self.assertIsNone(handler.redirect_request(None, None, 302, "", {}, "https://external.test"))
+
+    def test_incomplete_and_ambiguous_responses(self):
+        for raw in (b'{"response":"first","response":"second"}',
+                    b'{"response":"partial","done":false}',
+                    b'{"response":"partial","done":"true"}',
+                    b'{"response":"text","error":"model unavailable"}'):
+            with self.subTest(raw=raw),self.assertRaises(ValueError):
+                _read_response(io.BytesIO(raw))
+        self.assertEqual(_read_response(io.BytesIO(b'{"response":"complete","done":true}')),"complete")

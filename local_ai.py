@@ -13,16 +13,29 @@ class NoRedirect(HTTPRedirectHandler):
         return None
 
 
+def _unique_object(pairs):
+    obj={}
+    for key,value in pairs:
+        if key in obj:
+            raise ValueError("Duplicate response field")
+        obj[key]=value
+    return obj
+
+
 def _read_response(response):
     raw = response.read(MAX_RESPONSE_BYTES + 1)
     if len(raw) > MAX_RESPONSE_BYTES:
         raise ValueError("Ollama response exceeds the size limit.")
     try:
-        data = json.loads(raw)
+        data = json.loads(raw, object_pairs_hook=_unique_object)
     except (ValueError, RecursionError) as exc:
         raise ValueError("Ollama returned invalid JSON.") from exc
     if not isinstance(data, dict):
         raise ValueError("Ollama returned an unexpected response.")
+    if "done" in data and data["done"] is not True:
+        raise ValueError("Ollama returned an incomplete explanation.")
+    if data.get("error"):
+        raise ValueError("Ollama reported an inference error.")
     output = data.get("response")
     if not isinstance(output, str) or not output.strip():
         raise ValueError("Ollama returned no explanation.")
